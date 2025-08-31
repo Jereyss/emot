@@ -95,12 +95,12 @@ class Bot(BaseBot):
         message = message.strip().lower()
         user_id = user.id
       
-        if message.startswith("full"):
-            emote_name = message.replace("full", "").strip()
-            if user_id in self.user_emote_loops and self.user_emote_loops[user_id] == emote_name:
+        # Check if message is an emote name that should start a loop
+        if message in emote_mapping:
+            if user_id in self.user_emote_loops and self.user_emote_loops[user_id] == message:
                 await self.stop_emote_loop(user_id)
             else:
-                await self.start_emote_loop(user_id, emote_name)
+                await self.start_emote_loop(user_id, message)
                 
         if message == "stop" or message == "dur" or message == "0":
             if user_id in self.user_emote_loops:
@@ -142,13 +142,7 @@ class Bot(BaseBot):
                 await self.handle_emote_command(user_id, emote_name)
 
 
-        for emote_name, emote_info in emote_mapping.items():
-            if message.lower() == emote_name.lower():
-                try:
-                    emote_to_send = emote_info["value"]
-                    await self.highrise.send_emote(emote_to_send, user.id)
-                except Exception as e:
-                    print(f"Error sending emote: {e}")
+        # Single emote trigger (removed because now handled by loop above)
 
 
         if message.lower().startswith("all ") and await self.is_user_allowed(user):
