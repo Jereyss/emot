@@ -143,3 +143,31 @@ emote_mapping = {}
 for emote_name, emote_value in emote_list:
     time = emote_durations.get(emote_name, 5.0)  # default 5 seconds if not found
     emote_mapping[emote_name] = {"value": emote_value, "time": time}
+
+# Define paid_emotes for bot's own emotes
+paid_emotes = {
+    "timejump": {"value": "emote-timejump", "time": 4.0},
+    "hearteyes": {"value": "emote-hearteyes", "time": 4.0},
+    "astronaut": {"value": "emote-astronaut", "time": 13.8},
+    "enthused": {"value": "idle-enthusiastic", "time": 15.9},
+    "yes": {"value": "emote-yes", "time": 2.6},
+    "wings": {"value": "emote-wings", "time": 13.1},
+    "wave": {"value": "emote-wave", "time": 2.7},
+    "tired": {"value": "emote-tired", "time": 4.6},
+    "think": {"value": "emote-think", "time": 3.7},
+    "theatrical": {"value": "emote-theatrical", "time": 8.6},
+}
+
+# Define secili_emote as a subset of emote_mapping for random selection
+secili_emote = {
+    "enthused": {"value": "idle-enthusiastic", "time": 15.9},
+    "happy": {"value": "emote-happy", "time": 3.5},
+    "dance": {"value": "idle-dance-casual", "time": 9.0},
+    "wave": {"value": "emote-wave", "time": 2.7},
+    "bow": {"value": "emote-bow", "time": 3.3},
+    "clap": {"value": "emoji-clapping", "time": 2.2},
+    "thumbs up": {"value": "emoji-thumbsup", "time": 2.7},
+    "peace": {"value": "emote-peace", "time": 5.8},
+    "hello": {"value": "emote-hello", "time": 2.7},
+    "yes": {"value": "emote-yes", "time": 2.6},
+}
