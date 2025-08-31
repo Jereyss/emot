@@ -145,21 +145,16 @@ class Bot(BaseBot):
         # Single emote trigger (removed because now handled by loop above)
 
 
-        if message.lower().startswith("all ") and await self.is_user_allowed(user):
-            emote_name = message.replace("all ", "").strip()
-            if emote_name in emote_mapping:
-                emote_to_send = emote_mapping[emote_name]["value"]
-                room_users = (await self.highrise.get_room_users()).content
-                tasks = []
-                for room_user, _ in room_users:
-                    tasks.append(self.highrise.send_emote(emote_to_send, room_user.id))
-                try:
-                    await asyncio.gather(*tasks)
-                except Exception as e:
-                    error_message = f"Error sending emotes: {e}"
-                    await self.highrise.send_whisper(user.id, error_message)
-            else:
-                await self.highrise.send_whisper(user.id, "Invalid emote name: {}".format(emote_name))
+        if message == "!emotelist":
+            # Split emote list into chunks for message limit
+            emote_names = list(emote_mapping.keys())
+            chunk_size = 20  # Adjust based on message length limits
+            
+            for i in range(0, len(emote_names), chunk_size):
+                chunk = emote_names[i:i+chunk_size]
+                emote_list_message = "Emotes: " + ", ".join(chunk)
+                await self.highrise.send_whisper(user.id, emote_list_message)
+                await asyncio.sleep(1)  # Small delay between messages
     
               
         message = message.strip().lower()
