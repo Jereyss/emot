@@ -25,51 +25,6 @@ class Bot(BaseBot):
 
         if self.loop_task is None or self.loop_task.done():
             self.loop_task = asyncio.create_task(self.emote_loop())
-              
-        # First location ranges
-        min_x1 = 5.5
-        max_x1 = 8.5
-        min_y1 = 0.25
-        max_y1 = 0.25
-        min_z1 = 2.5
-        max_z1 = 9.5
-
-        # Second location ranges
-        min_x2 = 11.5
-        max_x2 = 16.5
-        min_y2 = 11.0
-        max_y2 = 11.0
-        min_z2 = 1.5
-        max_z2 = 6.5
-     
-        while True:
-            try:
-                user_positions = (await self.highrise.get_room_users()).content
-                
-                emote_name = random.choice(list(secili_emote.keys()))
-                emote_info = secili_emote[emote_name]
-                emote_to_send = emote_info["value"]
-                emote_time = emote_info["time"]
-                
-                emote_tasks = []
-                for room_user, position in user_positions:
-                    if (
-                        min_x1 <= position.x <= max_x1 and
-                        min_y1 <= position.y <= max_y1 and
-                        min_z1 <= position.z <= max_z1
-                    ):
-                        emote_tasks.append(self.send_emote(emote_to_send, room_user.id))
-                    elif (
-                        min_x2 <= position.x <= max_x2 and
-                        min_y2 <= position.y <= max_y2 and
-                        min_z2 <= position.z <= max_z2
-                    ):
-                        emote_tasks.append(self.send_emote(emote_to_send, room_user.id))
-                    
-                await asyncio.gather(*emote_tasks)
-                await asyncio.sleep(emote_time)  
-            except Exception as e:
-                print(f"Error sending random emote: {e}")
              
 
 
@@ -87,6 +42,26 @@ class Bot(BaseBot):
         user_id = user.id
         if user_id in self.user_emote_loops:
             await self.stop_emote_loop(user_id)
+
+    async def on_message(self, user_id: str, conversation_id: str, is_new_conversation: bool) -> None:
+        """DM mesaj işleme"""
+        try:
+            response = await self.highrise.get_messages(conversation_id)
+            if isinstance(response, GetMessagesRequest.GetMessagesResponse):
+                message = response.messages[0].content.strip().lower()
+                
+                if message == "!emotelist":
+                    # Split emote list into chunks for message limit
+                    emote_names = list(emote_mapping.keys())
+                    chunk_size = 20  # Adjust based on message length limits
+                    
+                    for i in range(0, len(emote_names), chunk_size):
+                        chunk = emote_names[i:i+chunk_size]
+                        emote_list_message = "Emotes: " + ", ".join(chunk)
+                        await self.highrise.send_message(conversation_id, emote_list_message)
+                        await asyncio.sleep(1)  # Small delay between messages
+        except Exception as e:
+            print(f"DM mesaj işleme hatası: {e}")
 
   
 
