@@ -4,7 +4,7 @@ from asyncio import run as arun
 from flask import Flask
 from threading import Thread
 from highrise.__main__ import *
-from emotes import*
+from emotes import emote_mapping, paid_emotes, secili_emote, emote_numbers, number_to_emote
 import random
 import asyncio
 import time
@@ -51,13 +51,23 @@ class Bot(BaseBot):
                 message = response.messages[0].content.strip().lower()
                 
                 if message == "!emotelist":
+                    # Send info message first
+                    info_message = "🎭 EMOTE BOT BİLGİ 🎭\n✅ Emote adı veya sayısı yazın (loop başlar)\n⭐ 'stop' yazarak durdurun\n⚠️ Bazı emotlar çalışmayabilir"
+                    await self.highrise.send_message(conversation_id, info_message)
+                    await asyncio.sleep(1)
+                    
                     # Split emote list into chunks for message limit
                     emote_names = list(emote_mapping.keys())
-                    chunk_size = 20  # Adjust based on message length limits
+                    chunk_size = 8  # Smaller chunks due to numbers
                     
                     for i in range(0, len(emote_names), chunk_size):
                         chunk = emote_names[i:i+chunk_size]
-                        emote_list_message = "Emotes: " + ", ".join(chunk)
+                        emote_list_with_numbers = []
+                        for emote_name in chunk:
+                            number = emote_numbers[emote_name]
+                            emote_list_with_numbers.append(f"{number}.{emote_name}")
+                        
+                        emote_list_message = " | ".join(emote_list_with_numbers)
                         await self.highrise.send_message(conversation_id, emote_list_message)
                         await asyncio.sleep(1)  # Small delay between messages
         except Exception as e:
@@ -70,12 +80,18 @@ class Bot(BaseBot):
         message = message.strip().lower()
         user_id = user.id
       
-        # Check if message is an emote name that should start a loop
+        # Check if message is an emote name or number that should start a loop
         if message in emote_mapping:
             if user_id in self.user_emote_loops and self.user_emote_loops[user_id] == message:
                 await self.stop_emote_loop(user_id)
             else:
                 await self.start_emote_loop(user_id, message)
+        elif message in number_to_emote:
+            emote_name = number_to_emote[message]
+            if user_id in self.user_emote_loops and self.user_emote_loops[user_id] == emote_name:
+                await self.stop_emote_loop(user_id)
+            else:
+                await self.start_emote_loop(user_id, emote_name)
                 
         if message == "stop" or message == "dur" or message == "0":
             if user_id in self.user_emote_loops:
@@ -121,13 +137,23 @@ class Bot(BaseBot):
 
 
         if message == "!emotelist":
+            # Send info message first
+            info_message = "🎭 EMOTE BOT BİLGİ 🎭\n✅ Emote adı veya sayısı yazın (loop başlar)\n⭐ 'stop' yazarak durdurun\n⚠️ Bazı emotlar çalışmayabilir"
+            await self.highrise.send_whisper(user.id, info_message)
+            await asyncio.sleep(1)
+            
             # Split emote list into chunks for message limit
             emote_names = list(emote_mapping.keys())
-            chunk_size = 20  # Adjust based on message length limits
+            chunk_size = 8  # Smaller chunks due to numbers
             
             for i in range(0, len(emote_names), chunk_size):
                 chunk = emote_names[i:i+chunk_size]
-                emote_list_message = "Emotes: " + ", ".join(chunk)
+                emote_list_with_numbers = []
+                for emote_name in chunk:
+                    number = emote_numbers[emote_name]
+                    emote_list_with_numbers.append(f"{number}.{emote_name}")
+                
+                emote_list_message = " | ".join(emote_list_with_numbers)
                 await self.highrise.send_whisper(user.id, emote_list_message)
                 await asyncio.sleep(1)  # Small delay between messages
     

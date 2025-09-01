@@ -166,8 +166,17 @@ secili_emote = {
     "wave": {"value": "emote-wave", "time": 2.7},
     "bow": {"value": "emote-bow", "time": 3.3},
     "clap": {"value": "emoji-clapping", "time": 2.2},
-    "thumbs up": {"value": "emoji-thumbsup", "time": 2.7},
+    "thumbsup": {"value": "emoji-thumbsup", "time": 2.7},
     "peace": {"value": "emote-peace", "time": 5.8},
     "hello": {"value": "emote-hello", "time": 2.7},
     "yes": {"value": "emote-yes", "time": 2.6},
 }
+
+# Create numbered emote mapping
+emote_numbers = {}
+number_to_emote = {}
+emote_names_list = list(emote_mapping.keys())
+
+for i, emote_name in enumerate(emote_names_list, 1):
+    emote_numbers[emote_name] = i
+    number_to_emote[str(i)] = emote_name
