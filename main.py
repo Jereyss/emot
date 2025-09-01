@@ -21,7 +21,7 @@ class Bot(BaseBot):
     async def on_start(self, session_metadata: SessionMetadata) -> None:
         print("hi im alive?")
         await self.highrise.tg.create_task(self.highrise.teleport(
-            session_metadata.user_id, Position(9.0, 0.25, 0.5, "FrontRight")))
+            session_metadata.user_id, Position(4, 0.25, 2.5, "FrontRight")))
 
         if self.loop_task is None or self.loop_task.done():
             self.loop_task = asyncio.create_task(self.emote_loop())
@@ -275,8 +275,8 @@ class WebServer():
     t.start()
     
 class RunBot():
-  room_id = "675f21fcecbfd6b18c0474f3"
-  bot_token = "de29bb353e3d2be63f50157cb3d6c857bfc6ab46bb21b53451d903e015f76831"
+  room_id = "685fe9208ab075915779c70e"
+  bot_token = "96ecd496bcd8e8b3e75f54c9598dee120bb1cb0e28f8e7bcba0fc9ba274679dd"
   bot_file = "main"
   bot_class = "Bot"
 
